@@ -29,7 +29,21 @@ def depthFirstSearch(problem: SearchProblem):
     print("Start's successors:", problem.getSuccessors(problem.getStartState()))
     """
     # TODO: Add your code here
-    utils.raiseNotDefined()
+    
+    frontera = utils.Stack()
+    EstadoInicial = problem.getStartState()
+    frontera.push((EstadoInicial, []))
+    visitado = set()
+    while not frontera.isEmpty():
+        estado, acciones = frontera.pop()
+        if problem.isGoalState(estado):
+            return acciones
+        if estado not in visitado:
+            visitado.add(estado)
+            for EstadoSiguiente, accion, AccionCosto in problem.getSuccessors(estado):
+                if EstadoSiguiente not in visitado:
+                    frontera.push((EstadoSiguiente, acciones + [accion]))
+    return []
 
 
 def breadthFirstSearch(problem: SearchProblem):
@@ -37,7 +51,21 @@ def breadthFirstSearch(problem: SearchProblem):
     Search the shallowest nodes in the search tree first.
     """
     # TODO: Add your code here
-    utils.raiseNotDefined()
+    frontera = utils.Queue()
+    EstadoInicial = problem.getStartState()
+    frontera.push((EstadoInicial, []))
+    visitado = set()
+    visitado.add (EstadoInicial)
+    
+    while not frontera.isEmpty():
+        estado, acciones = frontera.pop()
+        if problem.isGoalState(estado):
+            return acciones
+        for EstadoSiguiente, accion, AccionCosto in problem.getSuccessors(estado):
+            if EstadoSiguiente not in visitado:
+                visitado.add(EstadoSiguiente)
+                frontera.push((EstadoSiguiente, acciones + [accion]))
+    return []
 
 
 def uniformCostSearch(problem: SearchProblem):
