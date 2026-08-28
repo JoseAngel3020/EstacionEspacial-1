@@ -80,6 +80,7 @@ def uniformCostSearch(problem: SearchProblem):
     actions = {}
     while not pq.isEmpty() and not path_found:
         node = pq.pop()
+        if node in explored: continue
         explored.add(node)
         
         if problem.isGoalState(node):
@@ -89,9 +90,12 @@ def uniformCostSearch(problem: SearchProblem):
         for state, action, cost in succesors:
             if state in explored:
                 continue
-            counter[state] += (counter[node] + cost)
-            pq.push(state, counter[state])
-            actions[state] = action, node
+            newCost = counter[node] + cost
+            if state not in counter or newCost < counter[state]:
+                counter[state] = newCost
+                pq.push(state, counter[state])
+                actions[state] = action, node
+            
         path_found = problem.isGoalState(node)
     
     if not path_found:
