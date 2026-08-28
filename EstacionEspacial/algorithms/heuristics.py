@@ -33,7 +33,7 @@ def manhattanHeuristic(state, problem):
                 bestDistance = distance
                 target = system
     else:
-        target = problem.controlCenterPosition
+        target = problem.controlPosition
     return abs(position[0] - target[0]) + abs(position[1] - target[1])
 
 
@@ -59,7 +59,7 @@ def euclideanHeuristic(state, problem):
                 bestDistance = distance
                 target = system
     else:
-        target = problem.controlCenterPosition
+        target = problem.controlPosition
     return ((position[0] - target[0]) ** 2 + (position[1] - target[1]) ** 2) ** 0.5
 
 
