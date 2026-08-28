@@ -1,6 +1,11 @@
 from typing import Tuple
+
 from algorithms import utils
 from algorithms.problems import SystemRepairProblem
+
+
+def manhattan(a, b):
+    return abs(a[0] - b[0]) + abs(a[1] - b[1])
 
 
 def nullHeuristic(state, problem=None):
@@ -22,8 +27,10 @@ def manhattanHeuristic(state, problem):
     - C if all systems have been repaired.
     """
     position, hasKit, pendingSystems = state
+
     target = None
     bestDistance = float("inf")
+
     if not hasKit:
         target = problem.kitPosition
     elif pendingSystems:
@@ -34,6 +41,7 @@ def manhattanHeuristic(state, problem):
                 target = system
     else:
         target = problem.controlPosition
+
     return abs(position[0] - target[0]) + abs(position[1] - target[1])
 
 
@@ -48,8 +56,10 @@ def euclideanHeuristic(state, problem):
     - C if all systems have been repaired.
     """
     position, hasKit, pendingSystems = state
+
     target = None
     bestDistance = float("inf")
+
     if not hasKit:
         target = problem.kitPosition
     elif pendingSystems:
@@ -60,6 +70,7 @@ def euclideanHeuristic(state, problem):
                 target = system
     else:
         target = problem.controlPosition
+
     return ((position[0] - target[0]) ** 2 + (position[1] - target[1]) ** 2) ** 0.5
 
 
@@ -81,40 +92,37 @@ def systemRepairHeuristic(
     - Balance heuristic strength vs. computation time (do experiments!)
     """
     position, hasKit, pendingSystems = state
+
     if not hasKit:
         # Tramo obligatorio: ir primero por el kit
-        distToKit = abs(position[0] - problem.kitPosition[0]) + abs(position[1] - problem.kitPosition[1])
+        distToKit = manhattan(position, problem.kitPosition)
 
-        # Desde el kit, calcular el tramo restante: sistema pendiente mas lejano + regreso a C
-        farthestDist = 0
-        farthestSystem = None
-        for system in pendingSystems:
-            dist = abs(problem.kitPosition[0] - system[0]) + abs(problem.kitPosition[1] - system[1])
-            if dist > farthestDist:
-                farthestDist = dist
-                farthestSystem = system
-
-        if farthestSystem is None:
+        if not pendingSystems:
             # No hay sistemas pendientes: desde el kit solo falta ir a C
-            return distToKit + abs(problem.kitPosition[0] - problem.controlPosition[0]) + abs(problem.kitPosition[1] - problem.controlPosition[1])
-
-        distToControl = abs(farthestSystem[0] - problem.controlPosition[0]) + abs(farthestSystem[1] - problem.controlPosition[1])
-        return distToKit + farthestDist + distToControl
-
-    elif len(pendingSystems) > 0:
-        # Ya tiene el kit: sistema pendiente mas lejano + regreso a C
-        farthestDist = 0
-        farthestSystem = None
+            return distToKit + manhattan(problem.kitPosition, problem.controlPosition)
+        
+        bestTotal = 0
         for system in pendingSystems:
-            dist = abs(position[0] - system[0]) + abs(position[1] - system[1])
-            if dist > farthestDist:
-                farthestDist = dist
-                farthestSystem = system
+            total = manhattan(problem.kitPosition, system) + manhattan(
+                system, problem.controlPosition
+            )
+            if total > bestTotal:
+                bestTotal = total
 
-        distToControl = abs(farthestSystem[0] - problem.controlPosition[0]) + abs(farthestSystem[1] - problem.controlPosition[1])
-        return farthestDist + distToControl
+        return distToKit + bestTotal
+
+    elif pendingSystems:
+        
+        bestTotal = 0
+        for system in pendingSystems:
+            total = manhattan(position, system) + manhattan(
+                system, problem.controlPosition
+            )
+            if total > bestTotal:
+                bestTotal = total
+
+        return bestTotal
 
     else:
         # No quedan pendientes: solo falta llegar a C
         return abs(position[0] - problem.controlPosition[0]) + abs(position[1] - problem.controlPosition[1])
-    
