@@ -234,16 +234,18 @@ class ModuleRepairProblem(SearchProblem):
         """
         Returns True if the robot reached C after picking up M.
         """
-        # TODO: Add your code here
-        utils.raiseNotDefined()
+        pos, hasModule = state
+        return (pos == self.controlPosition) and hasModule
 
     def _getStepCost(self, nextPosition, hasModule):
         """
         Returns the movement cost for entering nextPosition.
 
         """
-        # TODO: Add your code here
-        utils.raiseNotDefined()
+        mult = 1 if not hasModule else 2
+        x, y = nextPosition
+        cost = self.startingMissionState.getTerrainCost(x, y)
+        return cost * mult
 
     def getSuccessors(self, state):
         """
@@ -267,9 +269,26 @@ class ModuleRepairProblem(SearchProblem):
         """
 
         successors = []
+        for action in [
+            Directions.NORTH,
+            Directions.SOUTH,
+            Directions.EAST,
+            Directions.WEST
+        ]:
+            pos, hasModule = state
+            x, y = pos
+            dx, dy = Actions.directionToVector(action)
+            next_x, next_y = int(x + dx), int(y + dy)
+            
+            if not self.walls[next_x][next_y]:
+                nextPos = next_x, next_y
+                cost = self._getStepCost(nextPos, hasModule)
+                if nextPos == self.modulePosition:
+                    hasModule = True
+                successors.append(((nextPos, hasModule), action, cost))
+                
         self._expanded += 1
-        # TODO: Add your code here
-
+        
         return successors
 
     def getCostOfActions(self, actions):
